@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Study Buddy</title>
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+    input, textarea { width: 100%; margin-bottom: 10px; padding: 10px; }
+    button { padding: 10px 20px; background-color: blue; color: white; border: none; cursor: pointer; font-size: 16px; }
+    #quiz-box { margin-top: 20px; padding: 15px; border: 1px solid gray; background-color: #f9f9f9; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+  <h1>The Video Study Buddy</h1>
+  <p>Paste your AI Secret Key and the text from your lecture below to get your quiz.</p>
+
+  <b>1. Your AI Secret Key:</b>
+  <input type="password" id="apiKey" placeholder="Paste secret key here...">
+
+  <b>2. Paste Lecture Text Here:</b>
+  <textarea id="lectureText" rows="8" placeholder="Paste the video words here..."></textarea>
+
+  <button onclick="makeQuiz()">Make My Quiz</button>
+
+  <div id="quiz-box">Your quiz will appear here...</div>
+
+  <script>
+    async function makeQuiz() {
+      const key = document.getElementById('apiKey').value;
+      const text = document.getElementById('lectureText').value;
+      const displayBox = document.getElementById('quiz-box');
+
+      // We check to make sure you did not leave any boxes empty.
+      if (!key || !text) {
+        displayBox.innerText = "Please fill in both boxes first!";
+        return;
+      }
+
+      displayBox.innerText = "Thinking... Please wait...";
+
+      // We build the strict instruction for the AI brain to use the easiest words.
+      const promptText = "Read this text and write 3 multiple choice questions to help me study. Keep the words very simple so a child could understand. Provide the correct answers at the bottom. Here is the text: " + text;
+
+      // We send the package to the Google Gemini AI.
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + key;
+      
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }]
+          })
+        });
+
+        const data = await response.json();
+        
+        // We print the AI's answer directly on your screen.
+        displayBox.innerText = data.candidates[0].content.parts[0].text;
+        
+      } catch (error) {
+        displayBox.innerText = "Oops! Something went wrong. Make sure your secret key is correct.";
+      }
+    }
+  </script>
+</body>
+</html>
